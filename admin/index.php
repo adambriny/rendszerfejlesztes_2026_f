@@ -1,10 +1,5 @@
 <?php
-/*
- * ADMIN ÁTTEKINTÉS
- * Számlálók az adatbázisból: hány állat van, hány kérelem vár elbírálásra stb.
- * Az admin_kell() gondoskodik róla, hogy csak admin szerepű felhasználó láthassa.
- */
-require_once __DIR__ . '/../includes/fuggvenyek.php';
+require_once __DIR__ . '/../kozos/fuggvenyek.php';
 admin_kell();
 
 $szamok = kapcsolat()->query(
@@ -18,7 +13,7 @@ $szamok = kapcsolat()->query(
 )->fetch();
 
 $oldalCim = 'Admin – áttekintés';
-require __DIR__ . '/../includes/fejlec.php';
+require __DIR__ . '/../kozos/fejlec.php';
 require __DIR__ . '/_menu.php';
 ?>
 <h1>Admin áttekintés</h1>
@@ -42,4 +37,4 @@ require __DIR__ . '/_menu.php';
         <a class="gomb gomb-kicsi" href="<?= ALAP_URL ?>/admin/felvetel_kerelmek.php">Megnyitás</a>
     </section>
 </div>
-<?php require __DIR__ . '/../includes/lablec.php'; ?>
+<?php require __DIR__ . '/../kozos/lablec.php'; ?>
