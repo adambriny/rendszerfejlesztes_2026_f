@@ -1,9 +1,4 @@
 <?php
-/*
- * OLDAL FEJLÉCE (minden oldal elején betöltjük)
- * Tartalma: <head>, a navigációs menü és az üzenetsáv.
- * Az oldalak a $oldalCim változóval adják meg a böngészőfül címét.
- */
 require_once __DIR__ . '/fuggvenyek.php';
 
 $felhasznalo = bejelentkezett_felhasznalo();
@@ -14,7 +9,7 @@ $oldalCim = $oldalCim ?? 'Kisállat menhely';
 <head>
     <meta charset="UTF-8">
     <title><?= kiir($oldalCim) ?> – Mancs Menhely</title>
-    <link rel="stylesheet" href="<?= ALAP_URL ?>/assets/css/stilus.css">
+    <link rel="stylesheet" href="<?= ALAP_URL ?>/eroforrasok/css/stilus.css">
 </head>
 <body>
 
