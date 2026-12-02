@@ -1,19 +1,11 @@
 <?php
-/*
- * ADMIN – ÁLLAT FELVÉTELE / SZERKESZTÉSE
- * Ugyanaz az űrlap kétféle célra:
- *   - allat_urlap.php          → új állat felvétele (kérelem nélkül, közvetlenül)
- *   - allat_urlap.php?id=5     → meglévő állat szerkesztése
- */
-require_once __DIR__ . '/../includes/fuggvenyek.php';
+require_once __DIR__ . '/../kozos/fuggvenyek.php';
 admin_kell();
 
 $allatId = (int)($_GET['id'] ?? 0);
 
-// Alapértékek új állathoz
 $allat = ['nev' => '', 'faj' => '', 'kor' => '', 'szin' => '', 'leiras' => '', 'kep' => null, 'statusz' => 'gazdat_keres'];
 
-// Szerkesztésnél betöltjük a meglévő adatokat
 if ($allatId) {
     $lekerdezes = kapcsolat()->prepare('SELECT * FROM allatok WHERE id = ?');
     $lekerdezes->execute([$allatId]);
@@ -28,7 +20,6 @@ if ($allatId) {
 $hibak = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_ellenorzes();
 
     $bekert = [
         'nev'     => trim($_POST['nev'] ?? ''),
@@ -39,27 +30,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'statusz' => $_POST['statusz'] ?? 'gazdat_keres',
     ];
 
-    // --- ellenőrzések ---
     if ($bekert['nev'] === '' || mb_strlen($bekert['nev']) > 60) $hibak[] = 'A név kötelező (legfeljebb 60 karakter).';
     if ($bekert['faj'] === '' || mb_strlen($bekert['faj']) > 40) $hibak[] = 'A faj kötelező (legfeljebb 40 karakter).';
     if (!ctype_digit($bekert['kor']) || (int)$bekert['kor'] > 40) $hibak[] = 'A kor 0 és 40 közötti egész szám legyen.';
     if ($bekert['szin'] === '') $hibak[] = 'A szín kötelező.';
     if (!in_array($bekert['statusz'], ['gazdat_keres', 'orokbefogadva'], true)) $hibak[] = 'Érvénytelen állapot.';
 
-    // --- kép ---
     $ujKep = '';
     if (!$hibak) {
         try {
             $ujKep = kep_mentese('kep');
-        } catch (RuntimeException $kivetel) {
+        } catch (Exception $kivetel) {
             $hibak[] = $kivetel->getMessage();
         }
     }
 
-    // --- mentés ---
     if (!$hibak) {
         $kepNev = $allat['kep'];
-        if ($ujKep !== '') {                    // új képet töltöttek fel → a régit töröljük
+        if ($ujKep !== '') {
             kep_torlese($allat['kep']);
             $kepNev = $ujKep;
         }
@@ -84,19 +72,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         atiranyit('admin/allatok.php');
     }
 
-    // Hiba esetén a beírt adatok maradjanak az űrlapban
     $allat = array_merge($allat, $bekert);
 }
 
 $oldalCim = $allatId ? 'Állat szerkesztése' : 'Új állat';
-require __DIR__ . '/../includes/fejlec.php';
+require __DIR__ . '/../kozos/fejlec.php';
 require __DIR__ . '/_menu.php';
 ?>
 <h1><?= $allatId ? 'Állat szerkesztése' : 'Új állat felvétele' ?></h1>
 <?php foreach ($hibak as $hiba): ?><div class="uzenet uzenet-hiba"><?= kiir($hiba) ?></div><?php endforeach; ?>
 
-<form method="post" enctype="multipart/form-data" class="urlap doboz" data-ellenorzes>
-    <?= csrf_mezo() ?>
+<form method="post" enctype="multipart/form-data" class="urlap doboz">
     <div class="urlap-racs">
         <label>Név <input type="text" name="nev" required maxlength="60" value="<?= kiir($allat['nev']) ?>"></label>
         <label>Faj <input type="text" name="faj" required maxlength="40" value="<?= kiir($allat['faj']) ?>"></label>
@@ -111,14 +97,12 @@ require __DIR__ . '/_menu.php';
     </div>
     <label>Leírás <textarea name="leiras" rows="5"><?= kiir($allat['leiras']) ?></textarea></label>
     <label>Fénykép (JPG/PNG/WEBP, max. 2 MB)
-        <input type="file" name="kep" id="kep-bemenet" accept="image/jpeg,image/png,image/webp">
+        <input type="file" name="kep" accept="image/jpeg,image/png,image/webp">
     </label>
 
     <?php if ($allat['kep']): ?>
         <p class="halvany">Jelenlegi kép (új feltöltésével lecserélődik):</p>
-        <img class="elonezet" id="kep-elonezet" src="<?= ALAP_URL ?>/feltoltesek/<?= kiir($allat['kep']) ?>" alt="">
-    <?php else: ?>
-        <img class="elonezet" id="kep-elonezet" alt="" hidden>
+        <img class="elonezet" src="<?= ALAP_URL ?>/feltoltesek/<?= kiir($allat['kep']) ?>" alt="">
     <?php endif; ?>
 
     <div class="sor-szet">
@@ -126,4 +110,4 @@ require __DIR__ . '/_menu.php';
         <button class="gomb" type="submit">Mentés</button>
     </div>
 </form>
-<?php require __DIR__ . '/../includes/lablec.php'; ?>
+<?php require __DIR__ . '/../kozos/lablec.php'; ?>
