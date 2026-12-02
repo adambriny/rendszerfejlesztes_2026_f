@@ -1,10 +1,3 @@
-/* =====================================================================
-   STÍLUSLAP – az oldal kinézete
-   Felépítés: 1) színek  2) alapok  3) fejléc  4) gombok  5) kártyák
-              6) űrlapok  7) táblázatok  8) admin  9) lábléc
-   ===================================================================== */
-
-/* ---------- 1) Színek egy helyen (ha színt akarsz váltani, itt tedd) ---------- */
 :root {
     --fo-szin: #e07a3f;
     --fo-szin-sotet: #c4622a;
@@ -16,7 +9,6 @@
     --piros: #d64545;
 }
 
-/* ---------- 2) Alapok ---------- */
 * { box-sizing: border-box; }
 
 body {
@@ -26,7 +18,7 @@ body {
     color: var(--szoveg);
     line-height: 1.55;
     min-height: 100vh;
-    display: flex;               /* a lábléc mindig az oldal alján marad */
+    display: flex;               
     flex-direction: column;
 }
 .tartalom { flex: 1; padding-top: 24px; padding-bottom: 40px; }
@@ -34,7 +26,6 @@ body {
 a { color: var(--fo-szin-sotet); }
 .halvany { color: var(--halvany-szoveg); }
 
-/* ---------- 3) Fejléc és menü ---------- */
 .fejlec { background: var(--kartya-hatter); border-bottom: 1px solid var(--keret); position: sticky; top: 0; z-index: 10; }
 .menusor { display: flex; align-items: center; justify-content: space-between; min-height: 62px; }
 .logo { font-size: 1.3rem; font-weight: 700; text-decoration: none; color: var(--fo-szin-sotet); }
@@ -45,7 +36,6 @@ a { color: var(--fo-szin-sotet); }
 .fejlec nav a.admin-link { color: var(--fo-szin-sotet); font-weight: 600; }
 .belepett { padding: 8px 12px; color: var(--halvany-szoveg); }
 
-/* ---------- 4) Gombok ---------- */
 .gomb {
     display: inline-block; background: var(--fo-szin); color: #fff; border: 2px solid var(--fo-szin);
     padding: 10px 18px; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: none;
@@ -57,7 +47,6 @@ a { color: var(--fo-szin-sotet); }
 .gomb-veszely { background: var(--piros); border-color: var(--piros); }
 .gomb-veszely:hover { background: #b53030; border-color: #b53030; }
 
-/* ---------- 5) Főoldal, kártyák, állapotjelzők ---------- */
 .bemutatkozas { background: linear-gradient(135deg, #ffe3cc, #ffd0a8); border-radius: 14px; padding: 36px 30px; margin-bottom: 20px; }
 .bemutatkozas h1 { margin-top: 0; }
 .bemutatkozas p { max-width: 720px; }
@@ -74,7 +63,6 @@ a { color: var(--fo-szin-sotet); }
 .kartya-tartalom { padding: 14px 16px 16px; }
 .kartya-tartalom h3 { margin: 0 0 4px; }
 
-/* Képek: ha nincs feltöltött kép, a .nincs-kep osztályú mancsos négyzet jelenik meg */
 .allat-kep    { width: 100%; height: 210px; object-fit: cover; display: block; }
 .adatlap-kep  { width: 100%; height: 380px; object-fit: cover; border-radius: 14px; display: block; }
 .kozepes-kep  { width: 180px; height: 140px; object-fit: cover; border-radius: 10px; }
@@ -101,7 +89,6 @@ a { color: var(--fo-szin-sotet); }
 .felvetel-kartya { display: flex; gap: 18px; }
 .felvetel-kartya > div { flex: 1; }
 
-/* ---------- 6) Űrlapok és üzenetek ---------- */
 .urlap label { display: block; margin-bottom: 14px; font-weight: 600; }
 .urlap input[type=text], .urlap input[type=email], .urlap input[type=password], .urlap input[type=tel],
 .urlap input[type=number], .urlap input[type=file], .urlap select, .urlap textarea {
@@ -118,10 +105,9 @@ a { color: var(--fo-szin-sotet); }
 .uzenet { padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; }
 .uzenet-siker { background: #d9f3e6; color: #17603f; }
 .uzenet-hiba  { background: #fbdcdc; color: #8e2222; }
-.uzenet-info  { background: #e3eefc; color: #234b86; }
+.uzenet-tajekoztato  { background: #e3eefc; color: #234b86; }
 .ures { background: var(--kartya-hatter); border: 2px dashed var(--keret); border-radius: 14px; padding: 30px; text-align: center; color: var(--halvany-szoveg); margin-bottom: 20px; }
 
-/* ---------- 7) Táblázatok ---------- */
 .tabla { width: 100%; border-collapse: collapse; background: var(--kartya-hatter); margin-bottom: 24px; }
 .tabla th, .tabla td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--keret); vertical-align: middle; }
 .tabla th { background: #fdf0e3; }
@@ -131,10 +117,12 @@ a { color: var(--fo-szin-sotet); }
 .szuro-sor { margin-bottom: 14px; }
 .szuro-sor select { padding: 10px 12px; border: 1px solid var(--keret); border-radius: 10px; font-size: 1rem; }
 
-/* ---------- 8) Admin almenü ---------- */
 .almenu { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 2px solid var(--keret); }
 .almenu a { padding: 10px 16px; text-decoration: none; color: var(--szoveg); border-bottom: 3px solid transparent; margin-bottom: -2px; }
 .almenu a.aktiv { border-color: var(--fo-szin); font-weight: 700; }
 
-/* ---------- 9) Lábléc ---------- */
 .lablec { background: #3b2f27; color: #e9dccf; text-align: center; padding: 18px 0; font-size: .9rem; }
+
+.kereso { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0 18px; }
+.kereso input[type=text] { flex: 1 1 260px; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font: inherit; }
+.kereso select { padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font: inherit; background: #fff; }
