@@ -1,13 +1,7 @@
 <?php
-/*
- * FŐOLDAL
- * Részei: 1) bemutatkozás  2) az örökbefogadás menete  3) legújabb gazdát kereső állatok
- * Az adatbázisból csak a statisztikát és a legújabb állatokat kérjük le, a többi statikus szöveg.
- */
 $oldalCim = 'Főoldal';
-require __DIR__ . '/includes/fejlec.php';
+require __DIR__ . '/kozos/fejlec.php';
 
-// Statisztika: hány állat vár gazdára, és hányan találtak már otthonra
 $statisztika = kapcsolat()->query(
     "SELECT
         SUM(statusz = 'gazdat_keres')  AS varakozik,
@@ -15,13 +9,11 @@ $statisztika = kapcsolat()->query(
      FROM allatok"
 )->fetch();
 
-// A 3 legújabb állat, aki még gazdát keres
 $legujabbAllatok = kapcsolat()->query(
     "SELECT * FROM allatok WHERE statusz = 'gazdat_keres' ORDER BY letrehozva DESC, id DESC LIMIT 3"
 )->fetchAll();
 ?>
 
-<!-- 1) BEMUTATKOZÁS -->
 <section class="bemutatkozas">
     <h1>Üdvözlünk a Mancs Menhelyen!</h1>
     <p>
@@ -41,7 +33,6 @@ $legujabbAllatok = kapcsolat()->query(
     <div class="stat-doboz"><span><?= (int)$statisztika['otthonra_talalt'] ?></span>már otthonra talált</div>
 </div>
 
-<!-- 2) ÖRÖKBEFOGADÁS MENETE -->
 <section class="doboz">
     <h2>Hogyan működik az örökbefogadás?</h2>
     <ol class="lepesek">
@@ -56,7 +47,6 @@ $legujabbAllatok = kapcsolat()->query(
     </p>
 </section>
 
-<!-- 3) LEGÚJABB ÁLLATOK -->
 <h2>Legújabb gazdát kereső állataink</h2>
 <?php if (!$legujabbAllatok): ?>
     <div class="ures">Jelenleg nincs gazdát kereső állat.</div>
@@ -64,10 +54,10 @@ $legujabbAllatok = kapcsolat()->query(
     <div class="racs">
         <?php foreach ($legujabbAllatok as $allat): ?>
             <article class="kartya">
-                <a href="<?= ALAP_URL ?>/allat.php?id=<?= $allat['id'] ?>"><?= allat_kep_html($allat) ?></a>
+                <a href="<?= ALAP_URL ?>/allat.php?id=<?= $allat['id'] ?>"><?php if ($allat['kep']): ?><img class="allat-kep" src="<?= ALAP_URL ?>/feltoltesek/<?= kiir($allat['kep']) ?>" alt=""><?php else: ?><div class="allat-kep nincs-kep">🐾</div><?php endif; ?></a>
                 <div class="kartya-tartalom">
                     <h3><?= kiir($allat['nev']) ?></h3>
-                    <p class="halvany"><?= kiir($allat['faj']) ?> · <?= kor_felirat((int)$allat['kor']) ?> · <?= kiir($allat['szin']) ?></p>
+                    <p class="halvany"><?= kiir($allat['faj']) ?> · <?= $allat['kor'] . ' éves' ?> · <?= kiir($allat['szin']) ?></p>
                     <a class="gomb gomb-kicsi" href="<?= ALAP_URL ?>/allat.php?id=<?= $allat['id'] ?>">Részletek</a>
                 </div>
             </article>
@@ -75,4 +65,4 @@ $legujabbAllatok = kapcsolat()->query(
     </div>
 <?php endif; ?>
 
-<?php require __DIR__ . '/includes/lablec.php'; ?>
+<?php require __DIR__ . '/kozos/lablec.php'; ?>
