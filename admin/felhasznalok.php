@@ -1,15 +1,9 @@
 <?php
-/*
- * ADMIN – FELHASZNÁLÓK
- * Lista, szerepkör váltás (user ↔ admin) és törlés.
- * A saját fiókodat itt nem módosíthatod, hogy véletlenül ne zárd ki magad.
- */
-require_once __DIR__ . '/../includes/fuggvenyek.php';
+require_once __DIR__ . '/../kozos/fuggvenyek.php';
 admin_kell();
 $bejelentkezett = bejelentkezett_felhasznalo();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_ellenorzes();
     $felhasznaloId = (int)($_POST['felhasznalo_id'] ?? 0);
     $muvelet = $_POST['muvelet'] ?? '';
 
@@ -33,7 +27,7 @@ $felhasznalok = kapcsolat()->query(
 )->fetchAll();
 
 $oldalCim = 'Admin – felhasználók';
-require __DIR__ . '/../includes/fejlec.php';
+require __DIR__ . '/../kozos/fejlec.php';
 require __DIR__ . '/_menu.php';
 ?>
 <h1>Felhasználók</h1>
@@ -50,14 +44,12 @@ require __DIR__ . '/_menu.php';
             <td class="muveletek">
                 <?php if ((int)$sor['id'] !== (int)$bejelentkezett['id']): ?>
                     <form method="post">
-                        <?= csrf_mezo() ?>
                         <input type="hidden" name="muvelet" value="szerep">
                         <input type="hidden" name="felhasznalo_id" value="<?= $sor['id'] ?>">
                         <input type="hidden" name="szerep" value="<?= $sor['szerep'] === 'admin' ? 'felhasznalo' : 'admin' ?>">
                         <button class="gomb gomb-kicsi gomb-ures" type="submit"><?= $sor['szerep'] === 'admin' ? 'Admin jog elvétele' : 'Adminná tesz' ?></button>
                     </form>
                     <form method="post" data-megerosites="Biztosan törlöd a felhasználót és a kérelmeit?">
-                        <?= csrf_mezo() ?>
                         <input type="hidden" name="muvelet" value="torles">
                         <input type="hidden" name="felhasznalo_id" value="<?= $sor['id'] ?>">
                         <button class="gomb gomb-kicsi gomb-veszely" type="submit">Törlés</button>
@@ -70,4 +62,4 @@ require __DIR__ . '/_menu.php';
     <?php endforeach; ?>
     </tbody>
 </table>
-<?php require __DIR__ . '/../includes/lablec.php'; ?>
+<?php require __DIR__ . '/../kozos/lablec.php'; ?>
