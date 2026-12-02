@@ -1,5 +1,4 @@
 <?php
-/* Az admin oldalak közös almenüje. Az aktuális oldal kiemelését a fájlnév alapján döntjük el. */
 $aktualisOldal = basename($_SERVER['SCRIPT_NAME']);
 ?>
 <nav class="almenu">
