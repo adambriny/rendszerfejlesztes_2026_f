@@ -1,18 +1,9 @@
 <?php
-/*
- * KÉRELMEIM
- * A bejelentkezett felhasználó itt látja mindkét típusú kérelmét:
- *   - örökbefogadási kérelmek (egy meglévő állatra)
- *   - állatbejelentések (új állat felvétele)
- * A még elbírálatlan ("fuggoben") kérelmet vissza lehet vonni.
- */
-require_once __DIR__ . '/includes/fuggvenyek.php';
+require_once __DIR__ . '/kozos/fuggvenyek.php';
 belepes_kell();
 $felhasznalo = bejelentkezett_felhasznalo();
 
-/* ---------- Visszavonás feldolgozása ---------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_ellenorzes();
     $kerelemId = (int)($_POST['kerelem_id'] ?? 0);
     $tipus = $_POST['tipus'] ?? '';
 
@@ -25,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $sikerult = $visszavonas->rowCount() > 0;
 
     } elseif ($tipus === 'felvetel') {
-        // Előbb lekérjük a képet, hogy visszavonáskor a fájlt is törölhessük
+
         $kepLekeres = kapcsolat()->prepare(
             "SELECT kep FROM allat_felvetel_kerelmek WHERE id = ? AND felhasznalo_id = ? AND statusz = 'fuggoben'"
         );
@@ -47,7 +38,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     atiranyit('kerelmeim.php');
 }
 
-/* ---------- Kérelmek lekérése ---------- */
 $lekerdezes = kapcsolat()->prepare(
     'SELECT k.*, a.nev AS allat_nev
      FROM orokbefogadasi_kerelmek k
@@ -65,7 +55,7 @@ $lekerdezes->execute([$felhasznalo['id']]);
 $felvetelKerelmek = $lekerdezes->fetchAll();
 
 $oldalCim = 'Kérelmeim';
-require __DIR__ . '/includes/fejlec.php';
+require __DIR__ . '/kozos/fejlec.php';
 ?>
 <h1>Kérelmeim</h1>
 
@@ -85,7 +75,6 @@ require __DIR__ . '/includes/fejlec.php';
                 <td>
                     <?php if ($kerelem['statusz'] === 'fuggoben'): ?>
                         <form method="post" data-megerosites="Biztosan visszavonod a kérelmet?">
-                            <?= csrf_mezo() ?>
                             <input type="hidden" name="tipus" value="orokbefogadas">
                             <input type="hidden" name="kerelem_id" value="<?= $kerelem['id'] ?>">
                             <button class="gomb gomb-kicsi gomb-veszely" type="submit">Visszavonás</button>
@@ -114,7 +103,6 @@ require __DIR__ . '/includes/fejlec.php';
                 <td>
                     <?php if ($kerelem['statusz'] === 'fuggoben'): ?>
                         <form method="post" data-megerosites="Biztosan visszavonod a bejelentést?">
-                            <?= csrf_mezo() ?>
                             <input type="hidden" name="tipus" value="felvetel">
                             <input type="hidden" name="kerelem_id" value="<?= $kerelem['id'] ?>">
                             <button class="gomb gomb-kicsi gomb-veszely" type="submit">Visszavonás</button>
@@ -126,4 +114,4 @@ require __DIR__ . '/includes/fejlec.php';
         </tbody>
     </table>
 <?php endif; ?>
-<?php require __DIR__ . '/includes/lablec.php'; ?>
+<?php require __DIR__ . '/kozos/lablec.php'; ?>
