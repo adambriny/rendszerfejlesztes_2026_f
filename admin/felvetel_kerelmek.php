@@ -1,16 +1,8 @@
 <?php
-/*
- * ADMIN – ÁLLATBEJELENTÉSEK (felvételi kérelmek) ELBÍRÁLÁSA
- * Elfogadáskor (tranzakcióban):
- *   1) a kérelem adataiból új sor jön létre az "allatok" táblában (innentől látszik az oldalon)
- *   2) a kérelem "elfogadva" lesz, és eltároljuk, melyik állat lett belőle (allat_id)
- * Elutasításkor a feltöltött képet töröljük a szerverről.
- */
-require_once __DIR__ . '/../includes/fuggvenyek.php';
+require_once __DIR__ . '/../kozos/fuggvenyek.php';
 admin_kell();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_ellenorzes();
     $kerelemId = (int)($_POST['kerelem_id'] ?? 0);
     $dontes    = $_POST['dontes'] ?? '';
 
@@ -22,7 +14,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         uzenet_beallit('hiba', 'A bejelentés már el van bírálva, vagy nem létezik.');
     } else {
         $kapcsolat = kapcsolat();
-        $kapcsolat->beginTransaction();
         try {
             if ($dontes === 'elfogadva') {
                 $kapcsolat->prepare(
@@ -42,57 +33,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     "UPDATE allat_felvetel_kerelmek SET statusz = 'elutasitva', elbiralva = NOW() WHERE id = ?"
                 )->execute([$kerelemId]);
             }
-            $kapcsolat->commit();
 
             if ($dontes === 'elutasitva') kep_torlese($kerelem['kep']);
             uzenet_beallit('siker', $dontes === 'elfogadva'
                 ? 'Bejelentés elfogadva, az állat felkerült az oldalra.'
                 : 'Bejelentés elutasítva.');
-        } catch (Throwable $kivetel) {
-            $kapcsolat->rollBack();
+        } catch (Exception $kivetel) {
             uzenet_beallit('hiba', 'Hiba történt, a módosítás nem mentődött.');
         }
     }
     atiranyit('admin/felvetel_kerelmek.php');
 }
 
-$szuro = $_GET['statusz'] ?? 'fuggoben';
-$engedett = ['fuggoben', 'elfogadva', 'elutasitva', 'visszavonva'];
-
-$sql = 'SELECT k.*, f.nev AS felhasznalo_nev, f.email
+$lekerdezesSzoveg = 'SELECT k.*, f.nev AS felhasznalo_nev, f.email
         FROM allat_felvetel_kerelmek k JOIN felhasznalok f ON f.id = k.felhasznalo_id';
-$parameterek = [];
-if (in_array($szuro, $engedett, true)) {
-    $sql .= ' WHERE k.statusz = ?';
-    $parameterek[] = $szuro;
-}
-$sql .= ' ORDER BY k.letrehozva DESC';
-$lekerdezes = kapcsolat()->prepare($sql);
-$lekerdezes->execute($parameterek);
+$lekerdezesSzoveg .= " WHERE k.statusz = 'fuggoben' ORDER BY k.letrehozva DESC";
+$lekerdezes = kapcsolat()->query($lekerdezesSzoveg);
 $kerelmek = $lekerdezes->fetchAll();
 
 $oldalCim = 'Admin – állatbejelentések';
-require __DIR__ . '/../includes/fejlec.php';
+require __DIR__ . '/../kozos/fejlec.php';
 require __DIR__ . '/_menu.php';
 ?>
 <h1>Állatbejelentések</h1>
 
-<form method="get" class="szuro-sor">
-    <select name="statusz" onchange="this.form.submit()">
-        <?php foreach ($engedett as $allapot): ?>
-            <option value="<?= $allapot ?>" <?= $szuro === $allapot ? 'selected' : '' ?>><?= statusz_felirat($allapot) ?></option>
-        <?php endforeach; ?>
-        <option value="mind" <?= $szuro === 'mind' ? 'selected' : '' ?>>Mind</option>
-    </select>
-</form>
-
 <?php if (!$kerelmek): ?>
-    <div class="ures">Nincs ilyen bejelentés.</div>
+    <div class="ures">Nincs függő bejelentés.</div>
 <?php endif; ?>
 
 <?php foreach ($kerelmek as $kerelem): ?>
     <article class="doboz felvetel-kartya">
-        <?= allat_kep_html(['kep' => $kerelem['kep'], 'nev' => $kerelem['allat_nev']], 'kozepes-kep') ?>
+        <?php if ($kerelem['kep']): ?><img class="kozepes-kep" src="<?= ALAP_URL ?>/feltoltesek/<?= kiir($kerelem['kep']) ?>" alt=""><?php else: ?><div class="kozepes-kep nincs-kep">🐾</div><?php endif; ?>
         <div>
             <div class="sor-szet">
                 <h3><?= kiir($kerelem['allat_nev']) ?> <span class="halvany">(<?= kiir($kerelem['faj']) ?>)</span></h3>
@@ -102,7 +73,7 @@ require __DIR__ . '/_menu.php';
                 Bejelentő: <?= kiir($kerelem['felhasznalo_nev']) ?> (<?= kiir($kerelem['email']) ?>) ·
                 <?= kiir(date('Y.m.d. H:i', strtotime($kerelem['letrehozva']))) ?>
             </p>
-            <p><strong>Kor:</strong> <?= kor_felirat((int)$kerelem['kor']) ?> · <strong>Szín:</strong> <?= kiir($kerelem['szin']) ?></p>
+            <p><strong>Kor:</strong> <?= $kerelem['kor'] . ' éves' ?> · <strong>Szín:</strong> <?= kiir($kerelem['szin']) ?></p>
             <p><?= nl2br(kiir($kerelem['leiras'])) ?></p>
             <?php if ($kerelem['megjegyzes']): ?>
                 <p class="halvany">Megjegyzés: <?= nl2br(kiir($kerelem['megjegyzes'])) ?></p>
@@ -111,13 +82,11 @@ require __DIR__ . '/_menu.php';
             <?php if ($kerelem['statusz'] === 'fuggoben'): ?>
                 <div class="muveletek">
                     <form method="post" data-megerosites="Elfogadod? Az állat felkerül az oldalra.">
-                        <?= csrf_mezo() ?>
                         <input type="hidden" name="kerelem_id" value="<?= $kerelem['id'] ?>">
                         <input type="hidden" name="dontes" value="elfogadva">
                         <button class="gomb gomb-kicsi" type="submit">✔ Elfogadás</button>
                     </form>
                     <form method="post" data-megerosites="Biztosan elutasítod?">
-                        <?= csrf_mezo() ?>
                         <input type="hidden" name="kerelem_id" value="<?= $kerelem['id'] ?>">
                         <input type="hidden" name="dontes" value="elutasitva">
                         <button class="gomb gomb-kicsi gomb-veszely" type="submit">✖ Elutasítás</button>
@@ -127,4 +96,4 @@ require __DIR__ . '/_menu.php';
         </div>
     </article>
 <?php endforeach; ?>
-<?php require __DIR__ . '/../includes/lablec.php'; ?>
+<?php require __DIR__ . '/../kozos/lablec.php'; ?>
